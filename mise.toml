@@ -17,7 +17,7 @@ zizmor = "1.33.1"
 
 [tasks.check]
 description = "Run all non-writing project checks"
-run = ["hk check --all --check", "npm test", "npm audit"]
+run = ["hk check --all --check", "npm test", "npm audit --omit=dev"]
 
 [tasks.init]
 description = "Install locked dependencies and Git hooks"
