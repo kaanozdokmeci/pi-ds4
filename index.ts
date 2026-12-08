@@ -369,8 +369,8 @@ function endpointFromUrl(value: string | undefined): ServerEndpoint | undefined 
 		const port = Number(url.port || (url.protocol === "http:" ? 80 : 443));
 		if (!isValidPort(port)) return undefined;
 		return endpointForPort(port, url.hostname || SERVER_HOST);
-		// oxlint-disable-next-line preserve-caught-error -- An unparsable URL means there is no endpoint.
 	} catch {
+		// An unparsable URL means there is no endpoint.
 		return undefined;
 	}
 }
@@ -666,8 +666,8 @@ async function readJson<T>(file: string): Promise<T | undefined> {
 	try {
 		// oxlint-disable-next-line typescript/consistent-type-assertions -- State files are written only by this extension, and readers check the fields they use.
 		return JSON.parse(await readFile(file, "utf8")) as T;
-		// oxlint-disable-next-line preserve-caught-error -- A missing or malformed JSON file reads as absent.
 	} catch {
+		// A missing or malformed JSON file reads as absent.
 		return undefined;
 	}
 }
@@ -932,15 +932,17 @@ async function execCapture(command: string, args: string[], timeoutMs = 2_000): 
 		const timeout = setTimeout(() => {
 			try {
 				child?.kill("SIGTERM");
-			} catch {} // oxlint-disable-line preserve-caught-error -- The child may already have exited, and the timeout still settles.
+			} catch {
+				// The child may already have exited, and the timeout still settles.
+			}
 			finish(undefined);
 		}, timeoutMs);
 		timeout.unref?.();
 
 		try {
 			child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
-			// oxlint-disable-next-line preserve-caught-error -- A command that cannot be spawned yields no output.
 		} catch {
+			// A command that cannot be spawned yields no output.
 			finish(undefined);
 			return;
 		}
@@ -1158,7 +1160,9 @@ async function cleanupOldNodeWatchdogs(): Promise<void> {
 		try {
 			process.kill(pid, "SIGTERM");
 			await appendLog(`[${new Date().toISOString()}] stopped old node ds4-watchdog pid=${pid}\n`);
-		} catch {} // oxlint-disable-line preserve-caught-error -- The old watchdog may already have exited.
+		} catch {
+			// The old watchdog may already have exited.
+		}
 	}
 	await cleanupLegacyWatchdogStateFiles();
 }
@@ -1441,7 +1445,9 @@ async function runLogged(
 		try {
 			if (typeof chunk === "string") writeSync(logFd, chunk);
 			else writeSync(logFd, chunk);
-		} catch {} // oxlint-disable-line preserve-caught-error -- Log writes are best effort and must not interrupt the child's output handling.
+		} catch {
+			// Log writes are best effort and must not interrupt the child's output handling.
+		}
 	};
 	const closeLog = () => {
 		if (!closed) {
@@ -1502,7 +1508,9 @@ function killActiveSetupChildren(): void {
 		if (!child.pid) continue;
 		try {
 			process.kill(process.platform === "win32" ? child.pid : -child.pid, "SIGTERM");
-		} catch {} // oxlint-disable-line preserve-caught-error -- The process group may already have exited.
+		} catch {
+			// The process group may already have exited.
+		}
 	}
 }
 
@@ -1514,8 +1522,8 @@ async function isDs4Checkout(dir: string): Promise<boolean> {
 			access(join(dir, "ds4_server.c"), constants.F_OK),
 		]);
 		return true;
-		// oxlint-disable-next-line preserve-caught-error -- A missing file means the directory is not a ds4 checkout.
 	} catch {
+		// A missing file means the directory is not a ds4 checkout.
 		return false;
 	}
 }
@@ -1553,8 +1561,8 @@ async function ensureSupportCheckout(onStatus?: StatusCallback): Promise<string>
 		let runtimeDir: string;
 		try {
 			runtimeDir = await realpath(SUPPORT_DIR);
-			// oxlint-disable-next-line preserve-caught-error -- An unresolvable support path falls back to the unresolved path.
 		} catch {
+			// An unresolvable support path falls back to the unresolved path.
 			runtimeDir = SUPPORT_DIR;
 		}
 		await updateManagedSupportCheckout(runtimeDir, onStatus);
@@ -1714,8 +1722,8 @@ async function isLockDirStale(lockDir: string): Promise<boolean> {
 	try {
 		const info = await stat(lockDir);
 		return Date.now() - info.mtimeMs > LOCK_STALE_MS;
-		// oxlint-disable-next-line preserve-caught-error -- A lock directory that cannot be read is treated as stale.
 	} catch {
+		// A lock directory that cannot be read is treated as stale.
 		return true;
 	}
 }
@@ -1843,8 +1851,8 @@ async function checkHttpReady(): Promise<boolean> {
 	try {
 		const response = await fetch(`${apiBaseUrl()}/models`, { signal: controller.signal });
 		return response.ok;
-		// oxlint-disable-next-line preserve-caught-error -- Any fetch failure means the server is not ready yet.
 	} catch {
+		// Any fetch failure means the server is not ready yet.
 		return false;
 	} finally {
 		clearTimeout(timeout);
@@ -1911,7 +1919,9 @@ async function stopServerPidLocked(pid: number, reason: string): Promise<void> {
 		await appendLog(`[${new Date().toISOString()}] ds4-server pid=${pid} still alive; sending SIGKILL\n`);
 		try {
 			process.kill(pid, "SIGKILL");
-		} catch {} // oxlint-disable-line preserve-caught-error -- The process may already have exited.
+		} catch {
+			// The process may already have exited.
+		}
 		await waitForPidExit(pid, 5_000);
 	}
 
@@ -2553,7 +2563,9 @@ export default async function (pi: ExtensionAPI) {
 		try {
 			// oxlint-disable-next-line 2h2d/require-promise-rejection-parameter -- Shutdown waits for a pending startup but must not fail with it.
 			if (startupPromise) await Promise.race([startupPromise.catch(() => {}), sleep(5_000)]);
-		} catch {} // oxlint-disable-line preserve-caught-error -- Shutdown continues even when waiting for the startup fails.
+		} catch {
+			// Shutdown continues even when waiting for the startup fails.
+		}
 
 		// Session switches and /reload immediately create another extension instance
 		// in the same pi process. Keep the lease for those hand-offs.

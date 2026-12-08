@@ -56,8 +56,8 @@ function ownerFromJson(value: unknown): Partial<LockOwner> | undefined {
 async function readOwner(lockDir: string): Promise<Partial<LockOwner> | undefined> {
 	try {
 		return ownerFromJson(JSON.parse(await readFile(join(lockDir, "owner.json"), "utf8")));
-		// oxlint-disable-next-line preserve-caught-error -- A missing or malformed owner file means the owner is unknown.
 	} catch {
+		// A missing or malformed owner file means the owner is unknown.
 		return undefined;
 	}
 }
