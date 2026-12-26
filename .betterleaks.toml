@@ -1,2 +1,12 @@
+title = "pi-ds4 Betterleaks policy"
+minVersion = "2.0.0"
+
+# Ignore the public model identifiers in the download catalog.
+filter = '''
+finding.rule_id == "generic-api-key" &&
+matchesAny(attributes["path"], [`^catalog\.ts$`]) &&
+matchesAny(finding.line, [`^\s*key: "(?:dsv|glm|qwen)[0-9]+(?:-[a-z0-9]+)+",\s*$`])
+'''
+
 [extend]
 useDefault = true
