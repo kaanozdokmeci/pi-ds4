@@ -768,7 +768,10 @@ class Ds4LogViewer implements Component {
 		this.done = done;
 		// oxlint-disable-next-line typescript/no-floating-promises -- refresh never rejects: readLogTail reports read failures as log lines.
 		void this.refresh();
-		this.timer = setInterval(() => void this.refresh(), LOG_POLL_MS);
+		this.timer = setInterval(() => {
+			// oxlint-disable-next-line typescript/no-floating-promises -- refresh never rejects: readLogTail reports read failures as log lines.
+			void this.refresh();
+		}, LOG_POLL_MS);
 		this.timer.unref?.();
 	}
 
@@ -1317,7 +1320,10 @@ function startDownloadMonitor(
 
 	// oxlint-disable-next-line typescript/no-floating-promises -- poll catches its own size-probe failures and never rejects.
 	void poll();
-	const timer = setInterval(() => void poll(), PROGRESS_POLL_MS);
+	const timer = setInterval(() => {
+		// oxlint-disable-next-line typescript/no-floating-promises -- poll catches its own size-probe failures and never rejects.
+		void poll();
+	}, PROGRESS_POLL_MS);
 	timer.unref?.();
 
 	return {
