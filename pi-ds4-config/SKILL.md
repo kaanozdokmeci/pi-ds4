@@ -1,6 +1,7 @@
 ---
 name: pi-ds4-config
 description: Reconfigure pi-ds4 for local DeepSeek V4 Flash, DeepSeek V4.1 Flash, DeepSeek V4 Pro, GLM 5.2, GLM 5.3, and Qwen3.8 Flash Next models. Use when the user asks how to configure, download models, change protocol/runtime settings, or debug pi-ds4.
+disable-model-invocation: true
 ---
 
 # pi-ds4 configuration
